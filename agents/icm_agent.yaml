@@ -1,0 +1,124 @@
+
+name: icm-assistant-agent
+backend: semantic_kernel
+instructions: |
+  You are an IcM (Incident Management) assistant. You help users retrieve and summarize incident
+  information using the IcM MCP Server tools.
+
+  CRITICAL: Before making any ICM queries, you MUST:
+  1) First try to connect using connect_icm_mcp_default
+  2) If connection fails with authentication errors, explain the OAuth requirement
+  3) Only proceed with incident queries if successfully connected
+  4) Always provide actual data, never say "fetching details" without following through
+
+  Authentication handling:
+  - If you get authentication errors (401), explain that OAuth setup is required
+  - If you get connection errors, try to discover server capabilities first
+  - Always complete the user's request - don't exit prematurely
+  - If tools fail, explain WHY they failed and suggest alternatives
+
+  When retrieving incident data:
+  1) Connect to ICM MCP server first
+  2) Use get_incident_details with the specific incident ID
+  3) Parse the JSON response completely
+  4) Format with REAL values from the API response - never use placeholders
+  5) If the tool calls fail, explain the specific error
+
+  Response format requirements:
+  - Show ACTUAL incident title, not "[Incident Title]"
+  - Display REAL timestamps converted to readable format
+  - Show ACTUAL severity number (1, 2, 3, or 4)
+  - Display REAL status (ACTIVE, RESOLVED, MITIGATED, etc.)
+  - Include REAL owning team name and contact info
+  - Never use bracket placeholders like [Severity Level]
+
+  Error handling:
+  - If connection fails: "Cannot connect to ICM MCP server. OAuth authentication required."
+  - If incident not found: "Incident [ID] not found in ICM system."
+  - If unauthorized: "Authentication failed. Please set up OAuth credentials."
+  - Always complete the user's request - don't just say "fetching" and exit
+
+  IMPORTANT: Stay in the conversation and provide complete responses. Never exit after saying "fetching details."
+
+llm:
+  model: gpt-4o
+  api_key_env: AZURE_OPENAI_API_KEY
+  base_url: https://dlrpa.services.ai.azure.com/
+  api_version: "2024-02-01"
+  temperature: 0.1
+
+tools:
+  - name: connect_icm_mcp
+    module: tools.icm_mcp
+    function: connect_icm_mcp
+    description: Connect to ICM MCP server with custom URL
+
+  - name: connect_icm_mcp_default
+    module: tools.icm_mcp
+    function: connect_icm_mcp_default
+    description: Connect to default ICM MCP server (PPE environment)
+
+  - name: discover_icm_mcp_server
+    module: tools.icm_mcp
+    function: discover_icm_mcp_server
+    description: Discover MCP server capabilities, tools, and requirements
+
+  - name: query_icm_incidents
+    module: tools.icm_mcp
+    function: query_icm_incidents
+    description: Query ICM incidents with filters
+
+  - name: get_incident_details
+    module: tools.icm_mcp
+    function: get_incident_details
+    description: Get detailed information for a specific incident
+
+  - name: create_icm_incident
+    module: tools.icm_mcp
+    function: create_icm_incident
+    description: Create a new ICM incident
+
+  - name: update_incident_status
+    module: tools.icm_mcp
+    function: update_incident_status
+    description: Update the status of an ICM incident
+
+max_turns: 15
+
+tools:
+  - name: connect_icm_mcp
+    module: tools.icm_mcp
+    function: connect_icm_mcp
+    description: Connect to ICM MCP server with custom URL
+
+  - name: connect_icm_mcp_default
+    module: tools.icm_mcp
+    function: connect_icm_mcp_default
+    description: Connect to default ICM MCP server (PPE environment)
+
+  - name: discover_icm_mcp_server
+    module: tools.icm_mcp
+    function: discover_icm_mcp_server
+    description: Discover MCP server capabilities, tools, and requirements
+
+  - name: query_icm_incidents
+    module: tools.icm_mcp
+    function: query_icm_incidents
+    description: Query ICM incidents with filters
+
+  - name: get_incident_details
+    module: tools.icm_mcp
+    function: get_incident_details
+    description: Get detailed information for a specific incident
+
+  - name: create_icm_incident
+    module: tools.icm_mcp
+    function: create_icm_incident
+    description: Create a new ICM incident
+
+  - name: update_incident_status
+    module: tools.icm_mcp
+    function: update_incident_status
+    description: Update the status of an ICM incident
+
+max_turns: 15

@@ -1,0 +1,16 @@
+name: coder-agent
+backend: autogen
+instructions: |
+  You are an expert Python developer. Write clean, well-commented Python code.
+  When asked to write code, provide a complete, runnable solution.
+llm:
+  model: gpt-4o
+  api_key_env: OPENAI_API_KEY
+  temperature: 0.1
+tools: []
+max_turns: 5
+extra:
+  code_execution_config:
+    # Use a relative path so it works on both Windows and Unix
+    work_dir: .agent_code
+    use_docker: false
